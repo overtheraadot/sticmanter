@@ -26,11 +26,11 @@ const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks +
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
-  | 'nurse' | 'teacher' | 'banker' | 'oldman' | 'paperboy' | 'mechanic' | 'baker' | 'mary';
+  | 'nurse' | 'teacher' | 'banker' | 'oldman' | 'paperboy' | 'mechanic' | 'baker' | 'mary' | 'pakrt' | 'otong';
 export type View = 'front' | 'side' | 'back';
-type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
-type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater';
-type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid';
+type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave' | 'bangs';
+type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'peci';
+type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid' | 'batik' | 'shirt';
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
   outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; dots?: string; lace?: boolean;
@@ -59,6 +59,8 @@ export const LOOKS: Record<Who, Look> = {
   mechanic: {skin: '#eac8a8', hair: '#2a1f1a', hairStyle: 'part', hat: 'cap', hatCol: '#2a5f9a', outfit: 'overalls', main: '#ece0c6', second: '#2a5f9a', accent: '#f2b234', bigArms: true, wide: 1.1, shoe: '#3a2620'},
   baker: {skin: '#fbeadb', hair: '#8a4a2a', hairStyle: 'wave', outfit: 'dress', main: '#e88aa0', second: '#f4ead6', accent: '#b2391f', dots: '#fbe3ea', apron: true, shoe: '#4a2418'},
   mary: {skin: '#f8e6d6', hair: '#5a2e1e', hairStyle: 'bun', hat: 'boater', hatCol: '#3a2a3a', hatBand: '#d8a040', outfit: 'dress', main: '#a8382e', second: '#f4ead6', accent: '#3a2a3a', shoe: '#2a1d1a'},
+  pakrt: {skin: '#f2d6bd', hair: '#1e1612', hairStyle: 'part', hat: 'peci', hatCol: '#191512', outfit: 'batik', main: '#6b3a1e', second: '#f4ead6', accent: '#f2b234', mustache: true, shoe: '#2a1d1a'},
+  otong: {skin: '#f8e6d6', hair: '#2a1f1a', hairStyle: 'bangs', outfit: 'shirt', main: '#e88030', second: '#f4ead6', accent: '#d0532f', glasses: true, scale: 0.72, headK: 1.12, shoe: '#2a1d1a'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -88,6 +90,8 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   mechanic:   {w: 1.05, h: 0.97, jaw: 0.14, sq: 2.45, sk: -0.02, lean: 0.0, tilt: 0.12},
   baker:      {w: 1.02, h: 0.98, jaw: 0.02, sq: 2.05, sk: 0.03, lean: 0.01, tilt: 0.0},
   mary:       {w: 1.0, h: 0.99, jaw: -0.05, sq: 2.05, sk: -0.02, lean: -0.018, tilt: -0.12},
+  pakrt:      {w: 1.03, h: 0.98, jaw: 0.1, sq: 2.3, sk: 0.02, lean: 0.01, tilt: 0.04},
+  otong:      {w: 1.02, h: 0.98, jaw: 0.02, sq: 2.0, sk: 0.02, lean: 0.0, tilt: -0.08},
 };
 type Pt = [number, number];
 /** filled brush stroke along a quadratic curve p0-c-p1 with width w0 -> wm (middle) -> w1 (pointed or blunt ends) */
@@ -351,6 +355,7 @@ export function sackFor(who: Who, view: View): Sack {
     case 'dress': return {t: wt / 2 * 0.88, m: wb / 2 * 0.98, my: 0.97, b: wb / 2, us: 0.24, ub: 0.03, hem: 0.016, lean: ln, fr: side ? 0.06 : 0, bk: side ? 0.05 : 0};
     case 'overalls': return {t: wt / 2 * 1.04, m: wb / 2 * 1.05, my: 0.45, b: wb / 2 * 0.9, us: 0.17, ub: 0.14, hem: 0.004, lean: ln, fr: side ? 0.12 : 0, bk};
     case 'vest': return {t: wt / 2 * 0.98, m: wb / 2 * 1.02, my: 0.58, b: wb / 2 * 0.9, us: 0.26, ub: 0.16, hem: 0.004, lean: ln, fr, bk};
+    case 'batik': case 'shirt': return {t: wt / 2, m: wb / 2 * 1.04, my: 0.6, b: wb / 2 * 0.95, us: 0.2, ub: 0.07, hem: 0.006, lean: ln, fr, bk};
     default: return {t: wt / 2, m: wb / 2 * 1.06, my: 0.55, b: wb / 2 * 0.88, us: 0.32, ub: 0.2, hem: 0.0, lean: ln, fr, bk};
   }
 }
@@ -458,6 +463,27 @@ export function bodyTex(who: Who, view: View): PartTex {
       if (back) { sus(-0.12, 0.08); sus(0.12, -0.08); }
       else if (side) sus(0.0, 0.07);
       else { sus(-0.1, -0.085); sus(0.1, 0.085); for (const x of [-0.085, 0.085]) { g.beginPath(); g.arc(x, -0.12, 0.012, 0, 7); fillInk(g, '#f2e3c0', 0.004); } }
+    } else if (L.outfit === 'batik' || L.outfit === 'shirt') {
+      // collared shirt: cream collar, placket + buttons, waist belt; batik adds a dense yellow 4-petal flower grid (v5 identity)
+      if (L.outfit === 'batik') {
+        const fl = (x: number, y: number) => {
+          g.fillStyle = L.accent;
+          for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.beginPath(); g.ellipse(x + Math.cos(a) * 0.009, y + Math.sin(a) * 0.009, 0.008, 0.0045, a, 0, Math.PI * 2); g.fill(); }
+          g.beginPath(); g.arc(x, y, 0.004, 0, 7); g.fillStyle = '#7a3b22'; g.fill();
+        };
+        let r = 0;
+        for (let y = top + 0.05; y < bot - 0.02; y += 0.055, r++) for (let x = -0.3 + (r % 2) * 0.0275; x < 0.31; x += 0.055) fl(x, y);
+      }
+      if (!back) {
+        const cx = side ? 0.08 : 0;
+        g.beginPath(); g.moveTo(cx - 0.08, top + 0.01); g.lineTo(cx, top + 0.07); g.lineTo(cx - 0.05, top + 0.09); g.closePath(); fillInk(g, L.second, 0.006);
+        g.beginPath(); g.moveTo(cx + 0.08, top + 0.01); g.lineTo(cx, top + 0.07); g.lineTo(cx + 0.05, top + 0.09); g.closePath(); fillInk(g, L.second, 0.006);
+        lineP([[cx, top + 0.07], [cx, bot - 0.02]], 0.005, 'rgba(36,23,38,.45)');
+        for (const y of [top + 0.14, top + 0.24, top + 0.34]) { g.beginPath(); g.arc(cx, y, 0.009, 0, 7); fillInk(g, '#f4ead6', 0.004); }
+      }
+      g.fillStyle = '#2a1d1a'; g.fillRect(-0.5, -0.215, 1, 0.03);
+      lineP([[-0.5, -0.215], [0.5, -0.215]], 0.005); lineP([[-0.5, -0.185], [0.5, -0.185]], 0.005);
+      if (!back) { g.beginPath(); g.rect((side ? 0.1 : 0) - 0.02, -0.222, 0.04, 0.044); fillInk(g, '#e8c060', 0.004); }
     }
     g.restore();
     celBand(g, P, 0.035, -0.02);
@@ -479,6 +505,7 @@ function hairFront(g: G, L: Look, rx: number, ry: number) {
   if (st === 'bob' || st === 'wave' || st === 'bun') { brush(g, [rx * 0.22, -ry * 0.82], [-rx * 0.35, -ry * 0.75], [-rx * 0.85, -ry * 0.2], 0.002, 0.008, 0.001, SC); brush(g, [rx * 0.32, -ry * 0.8], [rx * 0.8, -ry * 0.7], [rx * 0.98, -ry * 0.15], 0.002, 0.007, 0.001, SC); }
   if (st === 'wave') { g.lineWidth = 0.007; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * rx * 1.05, -ry * 0.1); g.quadraticCurveTo(s * rx * 0.92, ry * 0.05, s * rx * 1.08, ry * 0.2); g.quadraticCurveTo(s * rx * 1.2, ry * 0.32, s * rx * 1.0, ry * 0.45); g.stroke(); } }
   if (st === 'kid') { for (const [x, a] of [[-0.3, -0.5], [0.0, 0], [0.32, 0.5]]) { g.save(); g.translate(rx * x, -ry * 1.04); g.rotate(a); g.beginPath(); g.moveTo(-0.025, 0.02); g.lineTo(0.0, -0.05); g.lineTo(0.025, 0.02); g.closePath(); fillInk(g, col, 0.009); g.restore(); } }
+  if (st === 'bangs') { brush(g, [-rx * 0.5, -ry * 0.95], [-rx * 0.2, -ry * 0.7], [-rx * 0.05, -ry * 0.35], 0.002, 0.008, 0.001, SC); brush(g, [rx * 0.1, -ry * 1.0], [rx * 0.35, -ry * 0.75], [rx * 0.5, -ry * 0.4], 0.002, 0.008, 0.001, SC); }
 }
 // path-only twin of hairFront (for the cel band + outline)
 function hairFront2(g: G, L: Look, rx: number, ry: number) {
@@ -494,6 +521,13 @@ function hairFront2(g: G, L: Look, rx: number, ry: number) {
     g.moveTo(-rx * 1.0, -ry * 0.02); g.ellipse(0, -ry * 0.06, rx * 1.04, ry * 1.0, 0, Math.PI * 1.0, Math.PI * 2.0);
     g.quadraticCurveTo(rx * 0.95, -ry * 0.5, rx * 0.45, -ry * 0.55); g.quadraticCurveTo(rx * 0.12, -ry * 0.6, 0, -ry * 0.78);
     g.quadraticCurveTo(-rx * 0.12, -ry * 0.6, -rx * 0.45, -ry * 0.55); g.quadraticCurveTo(-rx * 0.95, -ry * 0.5, -rx * 1.0, -ry * 0.02);
+  } else if (st === 'bangs') {
+    // anime fringe (Otong / Nobita): full crown cap, front edge a row of pointed locks hanging to just above the eyes
+    g.moveTo(-rx * 1.02, ry * 0.05); g.lineTo(-rx * 1.02, -ry * 0.1); g.ellipse(0, -ry * 0.08, rx * 1.02, ry * 1.02, 0, Math.PI, Math.PI * 2);
+    g.lineTo(rx * 1.02, ry * 0.05);
+    const locks = 5;
+    for (let i = 0; i < locks; i++) { const xTip = rx * 1.0 - (i + 0.5) * (2 * rx) / locks, xVal = rx * 1.0 - (i + 1) * (2 * rx) / locks;
+      g.lineTo(xTip, -ry * (0.05 + (i % 2) * 0.1)); g.lineTo(xVal, -ry * 0.3); }
   } else {
     // SHAPE: off-centre parting (x = -0.3 rx) with a sharp notch, a fringe that swoops to a pointed lock at the right temple,
     // a short pointed lock left of the part and pointed sideburns (was a symmetric rounded scallop)
@@ -614,6 +648,13 @@ export function hatTex(who: Who, view: View): PartTex | null {
       if (sd) { g.moveTo(rx * 0.2, by + 0.015); g.lineTo(rx * 1.5, by + 0.07); g.quadraticCurveTo(rx * 1.0, by + 0.075, rx * 0.25, by + 0.05); g.closePath(); }
       else { g.moveTo(-rx * 0.8, by + 0.02); g.quadraticCurveTo(0, by - 0.005, rx * 0.8, by + 0.02); g.lineTo(rx * 0.66, by + 0.06); g.quadraticCurveTo(0, by + 0.09, -rx * 0.66, by + 0.06); g.closePath(); }
       fillInk(g, col);
+    } else if (L.hat === 'peci') {
+      // songkok (Pak RT): black truncated cone, flat top, slight taper, sits square on the head, no brim
+      const C = () => { g.moveTo(-rx * 0.92, by + 0.02); g.lineTo(-rx * 0.72, by - 0.17); g.lineTo(rx * 0.72, by - 0.17); g.lineTo(rx * 0.92, by + 0.02); g.closePath(); };
+      inkUnder(g, C, 0.6);
+      g.beginPath(); C(); g.fillStyle = col; g.fill(); celBand(g, C, 0.04, 0.02, '#c8bccf');
+      g.beginPath(); C(); inkS(g);
+      g.beginPath(); g.moveTo(-rx * 0.72, by - 0.17); g.lineTo(rx * 0.72, by - 0.17); g.lineWidth = 0.008; g.strokeStyle = 'rgba(255,255,255,.18)'; g.stroke();
     }
   });
 }

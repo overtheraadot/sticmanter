@@ -11,6 +11,19 @@ this repo holds everything needed to rebuild them. The stick-figure
 animation kit is also NOT in this repo — it is a prerequisite installed
 separately (see below).
 
+## Two methods — pick one per video
+
+- **Method 1 (this repo's own method):** 2D stickman drawn on canvas +
+  detailed 3D Blender backgrounds, with the fixed characters Otong,
+  Pak RT and Mbah Dayem. This is the pipeline in the sections below.
+- **Method 2 (3D kit):** the characters AND the world rendered in 3D
+  with Three.js + Remotion — ball-head stick figures in a real 3D set,
+  one continuous camera move, captions synced to every word. The kit
+  lives in `kits/animated-shorts-kit/` with its own labeled README.
+  The kit was made by Styx (@styxscales) and is free to use; it is
+  included here with credit, unmodified, so the workflow is
+  self-contained. Do not relabel it as our own work.
+
 ## Who this is for
 
 An AI (or a human) that has to make the next `@sticmanter` video and get
@@ -46,6 +59,10 @@ stick lines with dark shoes.
   SFX. It is a prerequisite: install it first, then drop this repo's
   `characters/characters.js` and per-project `web/shots.js` into it.
   The kit itself is third-party and is deliberately not copied here.
+- **Animated Shorts Kit (Method 2)** — included in this repo at
+  `kits/animated-shorts-kit/` (see its README for the labeled file map).
+  Needs Node.js 18+ and ffmpeg. Made by Styx (@styxscales), free to
+  use, credited in the kit folder — not our work, do not relabel it.
 - **Blender 4.0.2** — for the 3D backgrounds (Eevee, CPU render).
 - **FFmpeg** — for the final encode (H.264 + AAC, 48 kHz).
 - **Node.js** — for the still/video render steps.
@@ -143,9 +160,11 @@ YouTube takes the master as-is.
   instruction starts a build, a recording, or an upload. A stop order
   halts work immediately in the named scope.
 - **Free only.** No paid tools, no paid plans, no Flow credits.
-- **Original work only.** Everything is built by us (Blender, stickman
+- **Original work only.** The videos are built by us (Blender, stickman
   code) — stock footage is not used, and other people's content is not
-  taken.
+  taken. Third-party kits used in this repo (the stick-figure kit, the
+  Animated Shorts Kit) stay credited to their makers in their own
+  folders and are never relabeled as our work.
 
 ## Repo layout
 
@@ -157,6 +176,11 @@ characters/
   character-sheet-v4.png   earlier version (reference only)
   character-sheet-v3.png   earlier version (reference only)
   README.md                character design rules
+kits/
+  animated-shorts-kit/     Method 2: 3D stickman kit by Styx (@styxscales),
+                           free to use, credited — see its README.md for
+                           the labeled file map (SKILL.md, references/,
+                           library/, code/)
 projects/
   bangun-rumah/            example project: "Kenapa Rumah Dibangun Harus Urut"
     script.json            approved 11-line narration

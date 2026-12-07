@@ -5,6 +5,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
+import {WORDS_REAL} from '@story/timeline';
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
@@ -288,10 +289,18 @@ function applyCarry(p: Pose, c: PersonP, view: View, S: number) {
   p.aR = [u, e, 0];
 }
 
+// LIP-SYNC (Macy): the mouth follows the real sounding word instead of random hash flaps.
+// talk=true is set in stage.ts ONLY for the character speaking the quoted line, and only during
+// that line's word span; everywhere else the mouth stays closed (the default 'M' in the Pose).
 function viseme(f: number, s: number): Vis {
-  const k = Math.floor((f + s * 5) / 3), h = hash(k * 7.13 + s);
-  if (Math.floor((f + s * 11) / 3) % 6 === 5) return 'M';
-  return h < 0.12 ? 'M' : h < 0.55 ? 'A' : h < 0.8 ? 'E' : 'O';
+  void s;
+  const t = f / 30;
+  let w: [string, number, number] | undefined;
+  for (const q of WORDS_REAL) { if (t >= q[1] - 0.03 && t <= q[2] + 0.06) { w = q; break; } if (q[1] > t + 0.06) break; }
+  if (!w) return 'M';
+  const m = w[0].toLowerCase().match(/[aiueo]/);
+  if (!m) return 'A';
+  return m[0] === 'a' ? 'A' : m[0] === 'o' || m[0] === 'u' ? 'O' : 'E';
 }
 export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3): Pose {
   const L = LOOKS[c.who], s = c.seed ?? (c.who.length * 1.37 + c.p[0] * 3.1 + c.p[2] * 1.7);

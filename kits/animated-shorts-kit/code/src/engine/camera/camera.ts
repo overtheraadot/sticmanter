@@ -15,9 +15,12 @@ import {stage, velocities} from '../core/staging';
 import {computePose, PersonP} from '../chars/rig';
 import {SK, LOOKS, CART_K} from '../chars/charparts';
 import {TAKES, PROPS, KICKS, WHIPS, FLASHES} from '@story/takes';
-import type {Size, Setup, Move, Take} from './takes_api';
-export type {Size, Setup, Move, Take};
+import * as storyTakes from '@story/takes';
+import type {Size, Setup, Move, Take, Dissolve} from './takes_api';
+export type {Size, Setup, Move, Take, Dissolve};
 export {TAKES, PROPS, KICKS, WHIPS, FLASHES, oldF, realOf, span, shotEndReal, T};
+/** per-video cross-dissolves (optional export: stories without DISSOLVES keep hard cuts everywhere) */
+export const DISSOLVES: Dissolve[] = (storyTakes as {DISSOLVES?: Dissolve[]}).DISSOLVES ?? [];
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const UPW = V(0, 1, 0);
 
@@ -193,6 +196,17 @@ export function setupAt(rt: number) {
 /** hard cuts (take starts) and in-take whips (hidden edits), real seconds */
 export const CUTS = TK.slice(1).map((t) => t.t0);
 export const WHIP_EDITS = TK.flatMap((t) => t.ks.filter((k) => k.s.move === 'whip').map((k) => (k.ts + k.te) / 2));
+/** cross-dissolve at a shot boundary: blend progress 0..1 (eased) inside the window, or null outside.
+    Window is centred on the boundary: [t - dur/2, t + dur/2]. k = 0 means the incoming shot is
+    fully transparent, k = 1 means the outgoing shot is fully covered — so the composite is
+    continuous at both window edges. */
+export function dissolveAt(rt: number): {k: number; t: number; frames: number} | null {
+  for (const d of DISSOLVES) {
+    const dur = d.frames / 30, a = d.t - dur / 2, b = d.t + dur / 2;
+    if (rt >= a && rt <= b) return {k: easeF('io', (rt - a) / dur), t: d.t, frames: d.frames};
+  }
+  return null;
+}
 /** subject sample smoothed over +-0.2 s (inside the staging beat) -> follows moving subjects without picking up walk bob */
 function smoothed(s: Setup, rt: number, shot: string, cam: THREE.Vector3): Sample {
   const [a, b] = span(shot), h = Math.max(0, Math.round((s.track ?? 10) / 2)), W = Array.from({length: 2 * h + 1}, (_, j) => h + 1 - Math.abs(j - h)), need = s.sub.length;

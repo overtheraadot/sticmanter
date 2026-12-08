@@ -26,6 +26,9 @@ const U = (at: number, sub: string | string[], size: Size, az: number, el: numbe
 export const K = U;   // a key of a take (same signature as a setup)
 export {U};
 export type Take = {name: string; keys: Setup[]; why?: string};
+/** cross-dissolve centred on a shot boundary at real time t, lasting `frames` frames (F03: 3–6f = 0.1–0.2 s @30fps).
+    A story exports DISSOLVES in its takes.ts; stories without it keep hard cuts everywhere. */
+export type Dissolve = {t: number; frames: number};
 export type Kick = {t: number; a: number; z: number};
 export type Whip = {t: number; s: number};
 export type Flash = {t: number; a: number};

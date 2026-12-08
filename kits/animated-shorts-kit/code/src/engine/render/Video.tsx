@@ -12,7 +12,7 @@ import {LOOK_LIGHT, LOOK_FOG, LOOK_CHAR_TINT, LOOK_HALO, LOOK_GRADE, LOOK_BLACK,
 import {AOPass, PREM, ColourEffect} from '../look/premium';
 import {TOTAL, shotAt, type V3, warp} from '../core/clock';
 import {stage, velocities} from '../core/staging';
-import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
+import {camAt, applyCam, flashAt, dissolveAt, Cam} from '../camera/camera';
 import {Character, setCharTint} from '../chars/rig';
 import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face light (no-op in the lite tier)
 import {WORDS, CAPS} from '@story/timeline';
@@ -140,7 +140,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   fx.ink.set(P.ink);
   if (fx.cv && LOOK_COLOUR) fx.cv.set(LOOK_COLOUR[tod]);
   if (X('nograde')) fx.grade.amount = 0; if (X('nolens')) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
-  useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
+  useEffect(() => () => { try { fx.ink?.dispose?.(); fx.lens?.dispose?.(); fx.ao?.dispose?.(); } catch (_) { /* dispose must never crash the render */ } }, [fx]);
   return useMemo(() => (
     <EffectComposer multisampling={4}>
       <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && <primitive object={fx.ink} dispose={null} />}
@@ -177,16 +177,34 @@ export const Video: React.FC = () => {
   return <Inner f={warp(f / 30) * 30} rt={f / 30} width={width} height={height} />;
 };
 const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = ({f, rt, width, height}) => {
-  const d = useSetData(), st = stage(f), cc = camAt(rt), cam = cc.p, k = moodAt(f), fl = flashAt(rt), vel = velocities(f, st);
-  const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
-  setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
-  { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
-  const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), fogC = new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
+  const fl = flashAt(rt), dz = dissolveAt(rt);
   const voice = (getInputProps() as any).voice !== false;
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
+      {!dz && <Scene f={f} rt={rt} width={width} height={height} />}
+      {dz && (<>
+        {/* cross-dissolve: outgoing layer (camera frozen at the boundary's last frame, staging live)
+            under the incoming layer (live camera), crossfaded by opacity. Audio/caption/flash stay single. */}
+        <Scene f={f} rt={rt} width={width} height={height} cc={camAt(dz.t - 1 / 30)} />
+        <div style={{position: 'absolute', inset: 0, opacity: dz.k}}>
+          <Scene f={f} rt={rt} width={width} height={height} />
+        </div>
+      </>)}
+      {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
+      <Caption f={f} width={width} height={height} />
+    </AbsoluteFill>
+  );
+};
+/** one 3D layer: the scene at frame f, from `cc` (or the live camera when omitted) */
+const Scene: React.FC<{f: number; rt: number; width: number; height: number; cc?: Cam}> = ({f, rt, width, height, cc: ccIn}) => {
+  const d = useSetData(), st = stage(f), cc = ccIn ?? camAt(rt), cam = cc.p, k = moodAt(f), vel = velocities(f, st);
+  const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
+  setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
+  { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
+  const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), fogC = new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
+  return (
       <div style={{position: 'absolute', inset: 0, filter: cc.blur > 0.5 ? `blur(${cc.blur}px)` : undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
@@ -200,9 +218,6 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
         <Post k={k} focus={cc.focus} cInf={cc.cInf} tod={tod} anchor={cc.anchor} />
       </ThreeCanvas>
       </div>
-      {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
-      <Caption f={f} width={width} height={height} />
-    </AbsoluteFill>
   );
 };
 

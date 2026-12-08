@@ -14,7 +14,7 @@
 // MS single-subject keys are extra safe: push only widens the head box, headroom is fixed.
 // Gates (CROP/FGBLOCK/CAMFACE) validate every frame — if a move ever cuts a head, gates FAIL.
 // Keys sit ~0.7 s before their still frame so the camera has settled by the still.
-import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
+import {K, type Take, type Kick, type Whip, type Flash, type Props, type Dissolve} from '../../engine/camera/takes_api';
 import {T} from '../../engine/core/clock';
 import {SHOT_REAL as R} from './timeline';
 export const PROPS: Props = {};
@@ -87,3 +87,19 @@ export const TAKES: Take[] = [
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];
 export const FLASHES: Flash[] = [];
+// F03 DISSOLVES (2026-12-09): cross-dissolve at 7 of 8 shot boundaries, 0.1–0.2 s.
+// hook→masuk (5.7 s) stays a HARD CUT: cold-open teaser ("Pria ini nebarin ikan...") rewinds
+// to "Jadi gini critanya" — a narrative reset, not a continuous beat.
+// 6f (0.20 s) on time jumps (coba→hasil: time passing; hasil→panen: weeks later),
+// 4f (0.13 s) on same-scene continuous cuts.
+// Windows are centred on the boundary; no still frame falls inside any window
+// (nearest: f210 is 5f clear of [215,219], f800 is 8f clear of [808,812]).
+export const DISSOLVES: Dissolve[] = [
+  {t: R.namanya, frames: 4},
+  {t: R.ide, frames: 4},
+  {t: R.ejek, frames: 4},
+  {t: R.coba, frames: 4},
+  {t: R.hasil, frames: 6},
+  {t: R.panen, frames: 6},
+  {t: R.akhir, frames: 4},
+];

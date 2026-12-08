@@ -798,3 +798,29 @@ export function sweatTex(): PartTex {
     g.beginPath(); ell(g, -0.007, 0.042, 0.005, 0.009); g.fillStyle = '#fff'; g.fill();
   });
 }
+/** clear plastic bag of fish, tied at the top, hanging from the hand (anchor = the tied knot).
+ *  Milky pale-blue plastic, water inside, three small orange fish visible through it. */
+export function bagTex(): PartTex {
+  return mk('bag', 0.34, 0.4, 0.17, 0.02, 900, (g) => {
+    // tied knot at the top (the hand grips here)
+    g.beginPath(); ell(g, 0, 0.02, 0.035, 0.025); fillInk(g, '#cfe4ea', 0.008);
+    g.beginPath(); g.moveTo(-0.02, 0.0); g.lineTo(-0.045, -0.015); g.moveTo(0.02, 0.0); g.lineTo(0.05, -0.012); g.lineWidth = 0.008; g.strokeStyle = INK; g.stroke();
+    // bag body: gathered at the knot, bulging with water
+    const P = () => { g.moveTo(-0.03, 0.04); g.quadraticCurveTo(-0.16, 0.1, -0.15, 0.22); g.quadraticCurveTo(-0.14, 0.33, -0.08, 0.36); g.quadraticCurveTo(0, 0.38, 0.08, 0.36); g.quadraticCurveTo(0.14, 0.33, 0.15, 0.22); g.quadraticCurveTo(0.16, 0.1, 0.03, 0.04); g.closePath(); };
+    g.beginPath(); P(); g.fillStyle = '#dceef2'; g.fill();
+    // water inside (lower two thirds)
+    g.save(); g.beginPath(); P(); g.clip();
+    g.beginPath(); g.rect(-0.16, 0.15, 0.32, 0.23); g.fillStyle = '#a8d0dc'; g.fill();
+    // three small fish in the water
+    for (const [x, y, r, c] of [[-0.06, 0.2, 0.032, '#e8862a'], [0.05, 0.27, 0.036, '#e8862a'], [-0.02, 0.32, 0.03, '#f2b234']] as [number, number, number, string][]) {
+      g.beginPath(); ell(g, x, y, r, r * 0.55, r); g.fillStyle = c; g.fill();
+      g.beginPath(); g.moveTo(x - r, y); g.lineTo(x - r - 0.025, y - 0.018); g.lineTo(x - r - 0.025, y + 0.018); g.closePath(); g.fillStyle = c; g.fill();
+      g.beginPath(); g.arc(x + r * 0.4, y - 0.008, 0.006, 0, 7); g.fillStyle = '#241726'; g.fill();
+    }
+    // shine streaks on the plastic
+    g.beginPath(); g.moveTo(-0.09, 0.08); g.quadraticCurveTo(-0.11, 0.2, -0.08, 0.32); g.lineWidth = 0.012; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
+    g.beginPath(); g.moveTo(0.07, 0.1); g.quadraticCurveTo(0.09, 0.2, 0.06, 0.3); g.lineWidth = 0.008; g.strokeStyle = 'rgba(255,255,255,.7)'; g.stroke();
+    g.restore();
+    g.beginPath(); P(); inkS(g, 0.01);
+  });
+}

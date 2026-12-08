@@ -4,18 +4,19 @@
 // Limbs use an ink layer + fill layer per segment (all inks below all fills) so joints read as one continuous stroke.
 import React from 'react';
 import * as THREE from 'three';
-import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
+import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, bagTex, sweatTex} from './charparts';
 import {WORDS_REAL} from '@story/timeline';
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
-  | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave';
+  | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave'
+  | 'throw' | 'scoop' | 'dig' | 'plant' | 'harvest' | 'cook' | 'cut' | 'pour';
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
   from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
   lf?: number;                                         // frames since `act` started (pop-in gestures)
   talk?: boolean; view?: View | 'auto'; dir?: 1 | -1; look?: number; turn?: number; pace?: number; seed?: number;
-  basket?: boolean; sweat?: boolean; pointUp?: boolean;
+  basket?: boolean; bag?: boolean; sweat?: boolean; pointUp?: boolean;   // bag = plastic bag of fish, carried in the right hand like the basket
   /** seated on a chair (front: thighs foreshortened; side: thighs forward), hip at ~0.5 m */
   sit?: boolean;
   /** background extra (culled far from camera) / sitting inside a car (checker: exempt from person-car overlap) */
@@ -236,6 +237,81 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
     return p;
   },
   wave: (c) => { const p = idle(c), e = backOut(c.lf / 8); p.aR = blendArm(p.aR, [2.3, 0.35 + 0.4 * Math.sin(c.f * 0.55), 0], e); p.hR = 'open'; p.hd = 0.05; return p; },
+  throw: (c) => {
+    const p = idle(c), P = 30, u = ((c.f + c.s * 7) % P) / P, sd = c.view === 'side' ? 'side' : 'front';
+    const wind = sm(cl(u / 0.4)), rel = sm(cl((u - 0.4) / 0.18)), rec = sm(cl((u - 0.58) / 0.42));
+    // wind-up (arm cocked up, lean back) -> release (arm swung forward, lean in, hop) -> recover
+    p.aR = [lerp(lerp(0.1, 2.35, wind), lerp(1.35, 0.15, rec), rel), lerp(lerp(0.08, 0.9, wind), lerp(0.12, 0.08, rec), rel), 0];
+    p.hR = rel > 0.5 ? 'open' : 'fist';
+    p.aL = armIK(0.12, 0.3, 1, sd); p.hL = 'open';   // other arm forward for balance
+    p.lean = lerp(lerp(0, -0.07, wind), lerp(0.14, 0, rec), rel);
+    p.y = 0.025 * rel * (1 - rec); p.hd = lerp(lerp(0, -0.05, wind), lerp(0.06, 0, rec), rel); p.lookY = 0.012 * rel;
+    return p;
+  },
+  scoop: (c) => {
+    const p = idle(c), P = 36, u = ((c.f + c.s * 5) % P) / P, sd = c.view === 'side' ? 'side' : 'front';
+    const lift = sm(cl((u - 0.42) / 0.22)) * (1 - sm(cl((u - 0.78) / 0.22)));   // 0 dip -> 1 lifted -> 0
+    const hy = lerp(-0.12, 0.26, lift);                                          // hands: low scoop -> chest
+    p.aR = armIK(0.1, hy, 1, sd); p.aL = armIK(-0.1, hy, 1, sd); p.hL = p.hR = 'open';
+    p.lean = lerp(0.17, 0.02, lift); p.y = lerp(-0.02, 0.01, lift);
+    const bend = 1 - lift;                                                       // knees bend while dipped
+    p.lL = [0.14 * bend, 0, 0, 0.22 * bend]; p.lR = [0.12 * bend, 0, 0, 0.18 * bend];
+    p.hd = 0.12 * bend + 0.02; p.lookY = -0.015 * bend;
+    return p;
+  },
+  dig: (c) => {
+    const p = idle(c), P = 24, u = ((c.f + c.s * 3) % P) / P, sd = c.view === 'side' ? 'side' : 'front';
+    const pulse = Math.pow(pos(Math.sin(TAU * u)), 2);                            // rhythmic digging bob
+    p.aR = armIK(0.12, -0.3 - 0.05 * Math.sin(TAU * u), 1, sd);
+    p.aL = armIK(-0.12, -0.3 - 0.05 * Math.sin(TAU * u + Math.PI), 1, sd);        // arms alternate down to the ground
+    p.hL = p.hR = 'fist';
+    p.lean = 0.2 + 0.04 * pulse; p.y = -0.015 - 0.012 * pulse; p.hd = 0.14; p.lookY = -0.02;
+    p.lL = [0.16, 0, 0, 0.25]; p.lR = [-0.06, 0, 0, 0.12];                       // wide staggered stance
+    return p;
+  },
+  plant: (c) => {
+    const p = idle(c), P = 40, u = ((c.f + c.s * 5) % P) / P, sd = c.view === 'side' ? 'side' : 'front';
+    const press = Math.pow(pos(Math.sin(TAU * u)), 2);                           // gentle press into the soil
+    p.aR = armIK(0.1, -0.3 - 0.03 * press, 1, sd); p.aL = armIK(-0.12, -0.26, 1, sd);
+    p.hL = p.hR = 'open';                                                        // seedling held gently
+    p.lean = 0.17 + 0.03 * press; p.y = -0.01; p.hd = 0.12; p.lookY = -0.02; p.tsy = 0.99;
+    p.lL = [0.13, 0, 0, 0.2]; p.lR = [0.08, 0, 0, 0.15];
+    return p;
+  },
+  harvest: (c) => {
+    const p = idle(c), P = 36, u = ((c.f + c.s * 5) % P) / P, sd = c.view === 'side' ? 'side' : 'front';
+    const up = sm(cl(u / 0.3)), down = sm(cl((u - 0.55) / 0.45));               // reach up -> pick -> pull to chest
+    const hy = lerp(lerp(0.08, 0.55, up), 0.2, down);
+    p.aR = armIK(0.16, hy, 1, sd); p.hR = up > 0.6 && down < 0.5 ? 'fist' : 'open';  // grasp at the top
+    p.aL = armIK(-0.12, 0.18, 1, sd); p.hL = 'open';                             // other hand holds the basket side
+    p.tsy = 1 + 0.03 * up * (1 - down); p.y = 0.02 * up * (1 - down);
+    p.hd = -0.06 * up * (1 - down); p.lookY = 0.02 * up * (1 - down);            // look up at the pick
+    return p;
+  },
+  cook: (c) => {
+    const p = idle(c), P = 30, u = ((c.f + c.s * 5) % P) / P, sd = c.view === 'side' ? 'side' : 'front';
+    const ang = TAU * u, tx = 0.06 + 0.035 * Math.sin(ang), ty = 0.06 + 0.03 * Math.cos(ang);  // circular stir at waist
+    p.aR = armIK(tx, ty, 1, sd); p.aL = armIK(-tx * 0.9, ty - 0.01, 1, sd); p.hL = p.hR = 'fist';
+    p.lean = 0.07; p.hd = 0.08; p.lookY = -0.015; p.tilt = 0.015 * Math.sin(ang);
+    p.lL = [0.06, 0, 0, 0]; p.lR = [0.06, 0, 0, 0];
+    return p;
+  },
+  cut: (c) => {
+    const p = idle(c), P = 26, u = ((c.f + c.s * 5) % P) / P, sd = c.view === 'side' ? 'side' : 'front';
+    const k = u < 0.55 ? sm(u / 0.55) : u < 0.7 ? 1 - sm((u - 0.55) / 0.15) : 0;  // slow raise, fast chop, hold
+    p.aR = [lerp(0.85, 2.1, k), lerp(0.15, 0.35, k), 0]; p.hR = 'fist';          // knife hand
+    p.aL = armIK(-0.1, 0.05, 1, sd); p.hL = 'fist';                              // steadies the item
+    p.lean = 0.06 + 0.05 * (1 - k); p.y = -0.005 * (1 - k); p.hd = 0.08 + 0.03 * (1 - k);
+    return p;
+  },
+  pour: (c) => {
+    const p = idle(c), P = 40, u = ((c.f + c.s * 5) % P) / P, sd = c.view === 'side' ? 'side' : 'front';
+    const tiltAmt = sm(cl((u - 0.15) / 0.3)) * (1 - sm(cl((u - 0.7) / 0.3)));    // jug tips over, then levels
+    p.aR = armIK(0.22, 0.42, 1, sd); p.aR[2] = 0.15 + 0.55 * tiltAmt; p.hR = 'fist';  // jug hand, wrist tips to pour
+    p.aL = armIK(-0.12, -0.02, 1, sd); p.hL = 'open';                            // cup hand held low
+    p.lean = 0.04 + 0.03 * tiltAmt; p.tilt = 0.02 * tiltAmt; p.hd = 0.06; p.lookY = -0.01;
+    return p;
+  },
 };
 function blendArm(a: Arm, b: Arm, k: number): Arm { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
 
@@ -267,8 +343,9 @@ function applyGrip(p: Pose, c: PersonP, view: View, dir: number, cam: THREE.Vect
   p.aL = blendArm(p.aL, hL, k); p.aR = blendArm(p.aR, hR, k); p.hL = p.hR = 'fist';
 }
 
-/** ENGINE v1.1 CARRY: a carried basket never goes into the floor. If the hanging hand would put the basket bottom (hand - 0.34,
- *  same point as camera.charPts basket) below 2 cm, the carrying arm bends (2-bone IK) to lift the hand just enough. */
+/** ENGINE v1.1 CARRY: a carried basket / bag never goes into the floor. If the hanging hand would put the prop bottom
+ *  (hand - hang, same point as camera.charPts basket) below 2 cm, the carrying arm bends (2-bone IK) to lift the hand
+ *  just enough. hang: basket 0.34, plastic bag 0.38 (bagTex is 0.4 tall). */
 function applyCarry(p: Pose, c: PersonP, view: View, S: number) {
   const side = view === 'side', sy = S * p.sq, tr = -p.lean + p.tilt;
   const drop = (l: Leg) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH;
@@ -281,7 +358,8 @@ function applyCarry(p: Pose, c: PersonP, view: View, S: number) {
   const wr = rot(0, -SK.FA * st, ang); ang += a[2];
   const hd = rot(0, -0.035, ang);
   const hx = sh[0] + el[0] + wr[0] + hd[0], hy = hipY + sh[1] + el[1] + wr[1] + hd[1];
-  const need = 0.34 + (0.02 - c.p[1]) / sy;
+  const hang = c.bag ? 0.38 : 0.34;
+  const need = hang + (0.02 - c.p[1]) / sy;
   if (hy >= need) return;
   // target wrist point in the torso frame, relative to the hips
   const ty = need + 0.035 - hipY, t = rot(hx, ty, -tr);
@@ -312,7 +390,7 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
   }
   if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
   if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
-  if (c.basket && !c.hold) applyCarry(p, c, view, L.scale ?? 1);
+  if ((c.basket || c.bag) && !c.hold) applyCarry(p, c, view, L.scale ?? 1);
   if (c.sit) { if (view === 'side') { p.lL = [-1.45, 1.4, 0, 0]; p.lR = [-1.4, 1.35, 0, 0]; } else { p.lL = [0.16, 0, 0, 0.82]; p.lR = [0.16, 0, 0, 0.82]; }
     // FACES: hips stay on the chair seat (0.5 m) with the short legs dangling, independent of leg length
     const dr = (l: Leg) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH; p.y += SEAT_HIP - Math.max(dr(p.lL), dr(p.lR)); }
@@ -393,7 +471,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
         <group position={[0, -SK.S, 0]} rotation={[0, 0, -s * (l[0] + l[1]) + s * l[2]]}><IF t={foot} far={far} z={0.0002} /></group>
       </group>
     </group>);
-  const arm = (a: Arm, s: number, x: number, z: number, far: boolean, st: number, hand: HandK, basket: boolean) => {
+  const arm = (a: Arm, s: number, x: number, z: number, far: boolean, st: number, hand: HandK, basket: boolean, bag: boolean) => {
     const ht = handTex(hand, big, FACE), comp = -(torsoRot + s * (a[0] + a[1] + a[2]));
     return (
       <group position={[x, SK.SY * p.tsy + p.sh, z]} rotation={[0, 0, s * a[0]]}>
@@ -403,6 +481,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
           <group position={[0, -SK.FA * st, 0]} rotation={[0, 0, s * a[2]]}>
             <IF t={ht} far={far} z={0.0004} />
             {basket && <group rotation={[0, 0, comp + p.swing]}><Part p={basketTex()} z={-0.0012} far={far} /></group>}
+            {bag && <group rotation={[0, 0, comp + p.swing]}><Part p={bagTex()} z={-0.0012} far={far} /></group>}
           </group>
         </group>
       </group>);
@@ -420,8 +499,8 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
           {leg(p.lR, 1, hipx[1], Z.lR, false)}
           <group position={[p.x, 0, 0]} rotation={[0, 0, torsoRot]}>
             <Part p={bodyTex(c.who, view)} z={Z.body} sy={p.tsy} />
-            {arm(p.aL, sg, shx[0], Z.aL, side, p.stL, p.hL, false)}
-            {arm(p.aR, 1, shx[1], Z.aR, false, p.stR, p.hR, !!c.basket)}
+            {arm(p.aL, sg, shx[0], Z.aL, side, p.stL, p.hL, false, false)}
+            {arm(p.aR, 1, shx[1], Z.aR, false, p.stR, p.hR, !!c.basket, !!c.bag)}
             <group position={[0, SK.NECK * p.tsy + p.sh * 0.6 + p.hy, Z.head]} rotation={[0, 0, p.hd]}>
               <group position={[0, SK.HC * hk, 0]}>
                 <Part p={headTex(c.who, view)} />

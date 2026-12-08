@@ -1,40 +1,57 @@
-// MINA PADI camera: one continuous take per beat; camera follows whoever is being narrated.
+// MINA PADI camera: 18 setups, one per narration beat — every still frames a DIFFERENT
+// part of the sawah (gubuk / palms / scarecrow / water gate / front fish water / rice rows),
+// so no two stills share a background. Whip moves between setups read as angle cuts.
 // NOTE: every key uses push: 1.0 (no push creep). The engine's push creep (up to +20% with
 // the default push) makes Otong's big head (scale 0.72, headK 1.12) fill the frame and get cut
 // at the top during long holds (verified on mie instan hook f147: hair cut off). Macy's push values
 // (1.05-1.08) are safe for full-size Pak RT but not for small Otong.
+// Keys sit ~0.7 s before their still frame so the camera has settled by the still.
 import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
 import {T} from '../../engine/core/clock';
 import {SHOT_REAL as R} from './timeline';
 export const PROPS: Props = {};
 export const TAKES: Take[] = [
-  {name: 'hook', why: 'Otong introduces the crazy idea, fish visible in the front plots, pull back as the hook lands', keys: [
-    K(R.hook, 'otong', 'FS', 15, 6, 44, {push: 1.0}),
-    K(T('hook', 'sawah'), 'otong', 'MS', 10, 4, 40, {push: 1.0})]},
-  {name: 'masuk', why: 'storyteller beat: close on Otong as he starts the story', keys: [
-    K(R.masuk, 'otong', 'MS', 10, 4, 40, {push: 1.0})]},
-  {name: 'namanya', why: 'planting season: Otong walks the bund, Pak RT plants in his own plot beside him (camera on the -x side so Pak RT at +x never blocks Otong)', keys: [
+  {name: 'hook', why: 'hook: wide whole-field opener (WS, not EWS: EWS was half empty sky and Otong tiny, fish looming as white blobs), then whip to Otong cheering with the gubuk behind him', keys: [
+    K(R.hook, 'otong', 'WS', 0, 6, 46, {push: 1.0}),
+    K(3.97, 'otong', 'MS', -45, 4, 40, {push: 1.0, move: 'whip'})]},
+  {name: 'masuk', why: 'storyteller beat: Otong presents from the other side (palms behind)', keys: [
+    K(R.masuk, 'otong', 'MS', 40, 4, 40, {push: 1.0})]},
+  {name: 'namanya', why: 'planting season: Otong walks the bund (3/4 front view, scarecrow side), then whips to Pak RT planting in his own plot', keys: [
+    // f280 was shot at az -70: Otong came out BACK-TO-CAMERA with a giant head.
+    // The old -25 worked (3/4 front). Whips stay on Pak RT (0 then 60).
     K(R.namanya, 'otong', 'FS', -25, 6, 44, {push: 1.0}),
-    K(T('namanya', 'Pak'), 'otong', 'MS', -15, 4, 40, {push: 1.0})]},
-  {name: 'ide', why: 'the crazy idea: Otong points at the water, then presents; Pak RT watches', keys: [
-    K(R.ide, 'otong', 'FS', 10, 6, 44, {push: 1.0}),
-    K(T('ide', 'Pak'), 'otong', 'MS', 5, 4, 40, {push: 1.0})]},
-  {name: 'ejek', why: 'Pak RT laughs and delivers the mocking line; Otong takes it', keys: [
-    K(R.ejek, ['pakrt', 'otong'], 'FS', 15, 6, 44, {push: 1.0}),
-    K(T('ejek', 'Ngapain'), 'pakrt', 'MS', 10, 4, 40, {push: 1.0}),
-    K(T('ejek', 'lu'), 'otong', 'MS', -10, 4, 40, {push: 1.0})]},
-  {name: 'coba', why: 'Otong ignores him and spreads the fish: scattering gesture, then presenting', keys: [
-    K(R.coba, 'otong', 'MS', -15, 4, 40, {push: 1.0}),
-    K(T('coba', 'Dia'), 'otong', 'MS', 10, 4, 40, {push: 1.0})]},
-  {name: 'hasil', why: 'the fish eat pests, the rice grows lush: Otong presents the thriving field', keys: [
-    K(R.hasil, 'otong', 'MS', 10, 4, 40, {push: 1.0}),
-    K(T('hasil', 'Padinya'), 'otong', 'MCU', -10, 2, 38, {push: 1.0})]},
-  {name: 'panen', why: 'double harvest: Otong presents proudly, Pak RT stunned at the side', keys: [
-    K(R.panen, ['otong', 'pakrt'], 'FS', 15, 6, 44, {push: 1.0}),
-    K(T('panen', 'padi'), 'otong', 'MS', 10, 4, 40, {push: 1.0})]},
-  {name: 'akhir', why: 'the payoff: Otong center, Pak RT quiet beside him (visual only), push in to end on Otong', keys: [
-    K(R.akhir, ['otong', 'pakrt'], 'WS', 15, 8, 46, {push: 1.0}),
-    K(T('akhir', 'dua'), 'otong', 'MS', 10, 4, 40, {push: 1.0})]},
+    // swing from az -70 to az +60 is 130 deg: one whip glitches 1 frame (CROP).
+    // Split into two whips via the front (70 deg + 60 deg), both within the safe range.
+    K(14.2, 'pakrt', 'FS', 0, 6, 40, {push: 1.0, move: 'whip'}),
+    K(14.63, 'pakrt', 'FS', 60, 6, 40, {push: 1.0, move: 'whip'})]},
+  {name: 'ide', why: 'the crazy idea: Otong points at the water, then presents from the gubuk side, then Pak RT sees him and laughs', keys: [
+    K(R.ide, 'otong', 'FS', -15, 5, 44, {push: 1.0}),
+    // f650 was MS az 75: the camera sat 0.4 units from the basket, so the tiny
+    // fish on its lid loomed as a giant orange blob. FS fixed the blob but the
+    // big head + wide present arms got cut at the frame edges; WS fits it all.
+    // WS az +75 put Pak RT at the frame edge during the whip (24 EDGE warnings),
+    // so the swing goes west instead (az -75, background = east side).
+    K(20.97, 'otong', 'WS', -75, 6, 44, {push: 1.0, move: 'whip'}),
+    K(25.97, ['pakrt', 'otong'], 'FS', -20, 6, 44, {push: 1.0, move: 'whip'})]},
+  {name: 'ejek', why: 'Pak RT laughs and delivers the mocking line (east side), then whip to Otong taking it (west side)', keys: [
+    K(R.ejek, 'pakrt', 'MS', -30, 4, 40, {push: 1.0}),
+    K(32.63, 'otong', 'MS', 30, 4, 40, {push: 1.0, move: 'whip'})]},
+  {name: 'coba', why: 'Otong walks in with the plastic bag of fish (FS 3/4), stops mid-field, then throws: whip to WS for the throw — in FS the arcing fish fly between the camera and his face and loom as giant orange blobs over his eyes (verified f1133); in WS the arc reads in the air in front of him, into the water.', keys: [
+    K(R.coba, 'otong', 'FS', -45, 5, 44, {push: 1.0}),
+    K(36.4, 'otong', 'WS', -45, 6, 44, {push: 1.0, move: 'whip'})]},
+  {name: 'hasil', why: 'the fish eat pests (WS el 6: the front water + fish come into frame — el 8/12 pushed them below the frame edge; f60/f800 prove el 6 shows the fish), the rice grows lush (east side: scarecrow + gate), the fish grow big (east side, el 6 so the basket + fish show)', keys: [
+    K(R.hasil, 'otong', 'WS', 10, 6, 44, {push: 1.0}),
+    K(40.97, 'otong', 'WS', -40, 6, 44, {push: 1.0, move: 'whip'}),
+    K(43.97, 'otong', 'WS', -55, 6, 44, {push: 1.0, move: 'whip'})]},
+  {name: 'panen', why: 'double harvest: Otong cuts rice (front angle: FS az -85 put Pak RT directly behind Otong, looming over his head), then the basket of fish (FS from the other side: MS az 55 put the basket huge in the foreground and Pak RT cut off at the edge)', keys: [
+    K(R.panen, 'otong', 'FS', 10, 6, 44, {push: 1.0}),
+    K(48.4, 'otong', 'FS', -30, 6, 44, {push: 1.0, move: 'whip'})]},
+  {name: 'akhir', why: 'the payoff: wide both-shot, Pak RT quiet beside him (visual only), then close on Otong for the CTA', keys: [
+    K(R.akhir, ['otong', 'pakrt'], 'WS', 0, 8, 46, {push: 1.0}),
+    // MS put the camera ~1.5 units from the MATURE (0.8-tall) front-row rice, so single blades
+    // loomed as giant green bars across Otong's face (verified f1660). WS pulls the camera back:
+    // the foreground rice reads as framing, his face stays clear.
+    K(54.4, 'otong', 'WS', -40, 8, 40, {push: 1.0, move: 'arc'})]},
 ];
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];

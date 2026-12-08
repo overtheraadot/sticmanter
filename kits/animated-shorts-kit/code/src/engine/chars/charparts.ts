@@ -26,7 +26,7 @@ const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks +
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
-  | 'nurse' | 'teacher' | 'banker' | 'oldman' | 'paperboy' | 'mechanic' | 'baker' | 'mary' | 'pakrt' | 'otong';
+  | 'nurse' | 'teacher' | 'banker' | 'oldman' | 'paperboy' | 'mechanic' | 'baker' | 'mary' | 'pakrt' | 'otong' | 'ujang';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave' | 'bangs';
 type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'peci';
@@ -61,6 +61,7 @@ export const LOOKS: Record<Who, Look> = {
   mary: {skin: '#f8e6d6', hair: '#5a2e1e', hairStyle: 'bun', hat: 'boater', hatCol: '#3a2a3a', hatBand: '#d8a040', outfit: 'dress', main: '#a8382e', second: '#f4ead6', accent: '#3a2a3a', shoe: '#2a1d1a'},
   pakrt: {skin: '#f2d6bd', hair: '#1e1612', hairStyle: 'part', hat: 'peci', hatCol: '#191512', outfit: 'batik', main: '#6b3a1e', second: '#f4ead6', accent: '#f2b234', mustache: true, shoe: '#2a1d1a'},
   otong: {skin: '#f8e6d6', hair: '#2a1f1a', hairStyle: 'bangs', outfit: 'shirt', main: '#e88030', second: '#f4ead6', accent: '#d0532f', glasses: true, scale: 0.72, headK: 1.12, shoe: '#2a1d1a'},
+  ujang: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'slick', hat: 'cap', hatCol: '#2f6f73', outfit: 'shirt', main: '#3f9a8c', second: '#f4ead6', accent: '#f2b234', scale: 0.9, shoe: '#2a1d1a'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -92,6 +93,7 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   mary:       {w: 1.0, h: 0.99, jaw: -0.05, sq: 2.05, sk: -0.02, lean: -0.018, tilt: -0.12},
   pakrt:      {w: 1.03, h: 0.98, jaw: 0.1, sq: 2.3, sk: 0.02, lean: 0.01, tilt: 0.04},
   otong:      {w: 1.02, h: 0.98, jaw: 0.02, sq: 2.0, sk: 0.02, lean: 0.0, tilt: -0.08},
+  ujang:      {w: 1.0, h: 0.99, jaw: 0.0, sq: 2.1, sk: 0.03, lean: 0.0, tilt: -0.12},
 };
 type Pt = [number, number];
 /** filled brush stroke along a quadratic curve p0-c-p1 with width w0 -> wm (middle) -> w1 (pointed or blunt ends) */

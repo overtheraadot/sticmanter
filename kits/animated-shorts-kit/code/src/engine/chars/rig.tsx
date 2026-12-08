@@ -17,6 +17,11 @@ export type PersonP = {
   lf?: number;                                         // frames since `act` started (pop-in gestures)
   talk?: boolean; view?: View | 'auto'; dir?: 1 | -1; look?: number; turn?: number; pace?: number; seed?: number;
   basket?: boolean; bag?: boolean; sweat?: boolean; pointUp?: boolean;   // bag = plastic bag of fish, carried in the right hand like the basket
+  /** WADING (sawah): sink depth in unit space — the character stands in flooded water, feet + lower
+   *  legs below the water surface instead of walking on top of it. The staging y stays 0 (the
+   *  FLOOR gate reads p.p[1] only), the sink is a pose offset like a crouch, so the gate still
+   *  passes; applyCarry lifts a carried bag/basket clear of the water. 0.3 ≈ 0.22 m for Otong. */
+  wade?: number;
   /** seated on a chair (front: thighs foreshortened; side: thighs forward), hip at ~0.5 m */
   sit?: boolean;
   /** background extra (culled far from camera) / sitting inside a car (checker: exempt from person-car overlap) */
@@ -388,6 +393,9 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
     p = blend(q, p, sm(c.k ?? 1));
   }
+  // WADING: sink the whole body into the water (feet below the surface). Applied here, after the
+  // action blend and before applyCarry, so a carried bag is lifted clear of the water by the arm.
+  if (c.wade) p.y -= c.wade;
   if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
   if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
   if ((c.basket || c.bag) && !c.hold) applyCarry(p, c, view, L.scale ?? 1);

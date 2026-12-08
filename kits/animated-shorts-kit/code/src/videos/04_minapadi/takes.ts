@@ -1,6 +1,8 @@
-// MINA PADI camera: 18 setups, one per narration beat — every still frames a DIFFERENT
-// part of the sawah (gubuk / palms / scarecrow / water gate / front fish water / rice rows),
-// so no two stills share a background. Whip moves between setups read as angle cuts.
+// MINA PADI camera: 26 setups — every narration beat gets its own shot, and the camera cuts
+// to the STORY'S SUBJECT (fish, rice, water, harvest), not just Otong (shot-balance rule,
+// user 2026-12-09: "kebanyakan vidio kita lihat kebanyakan karakter Otong"). Every still frames
+// a DIFFERENT part of the sawah, so no two stills share a background. Whip moves between setups
+// read as angle cuts.
 //
 // F03 (Ricks Clips camera grammar, approved 2026-12-08): the camera now MOVES INSIDE every
 // shot, not just between shots. Every key carries an in-hold move (push-in / pull-back /
@@ -17,7 +19,16 @@
 import {K, type Take, type Kick, type Whip, type Flash, type Props, type Dissolve} from '../../engine/camera/takes_api';
 import {T} from '../../engine/core/clock';
 import {SHOT_REAL as R} from './timeline';
-export const PROPS: Props = {};
+export const PROPS: Props = {
+  // water where the fish swim (z 5.5 row) — close-up target for "ikannya makanin hama" and the harvest fish
+  fishwater: [[0, 0.0, 5.5], [1.1, 0.3, 0.9]],
+  // rice rows mid-field — planting / growth / harvest close-ups. SMALL box: the camera frames a
+  // patch of rows, not the whole field (a big box pushes the camera far back and puts Pak RT in
+  // the foreground — FGBLOCK, verified by gates).
+  ricerows: [[-1.75, 0.3, 2.0], [0.8, 0.3, 0.7]],
+  // plot water + young rice — "ikan sama padi ditanam bareng" (no fish here yet). Small box, same reason.
+  plotwater: [[0, 0.1, 5.5], [0.6, 0.3, 0.5]],
+};
 export const TAKES: Take[] = [
   {name: 'hook', why: 'hook: wide whole-field opener (WS, not EWS: EWS was half empty sky and Otong tiny, fish looming as white blobs), then whip to Otong cheering with the gubuk behind him', keys: [
     // F03: slow push-in + orbit over the field as the hook lands ("nebarin ikan di sawah").
@@ -32,6 +43,11 @@ export const TAKES: Take[] = [
     // The old -25 worked (3/4 front). Whips stay on Pak RT (0 then 60).
     // F03: gentle push + arc following Otong's walk along the bund.
     K(R.namanya, 'otong', 'FS', -25, 6, 44, {push: 1.02, arc: 5}),
+    // NEW (shot balance): close-up on the rice rows being planted ("Otong nanam padi kayak biasa")
+    // — the rice is the story here, not only Otong. az +30 (from the east): the camera ray from
+    // the west grazes the gubuk (OCCL); from the east it clears the hut and both characters
+    // sit ~40deg off-axis, out of frame.
+    K(11.5, 'prop:ricerows', 'MS', 30, 10, 40, {push: 1.02, move: 'whip'}),
     // swing from az -70 to az +60 is 130 deg: one whip glitches 1 frame (CROP).
     // Split into two whips via the front (70 deg + 60 deg), both within the safe range.
     // F03: arc drift while Pak RT plants.
@@ -48,6 +64,10 @@ export const TAKES: Take[] = [
     // so the swing goes west instead (az -75, background = east side).
     // F03: pull-back reveal (wide present) + arc, landing on "ikan sama padi bareng".
     K(20.97, 'otong', 'WS', -75, 6, 44, {push: 0.98, arc: -5, move: 'whip'}),
+    // NEW (shot balance): the water + young rice together ("ikan sama padi ditanam bareng") —
+    // no fish here yet: the fish only exist after the throw. az +30 (from the east): Otong
+    // presenting on the west side stays out of frame.
+    K(22.0, 'prop:plotwater', 'MS', 30, 12, 40, {push: 1.02, move: 'whip'}),
     // F03: orbit + tiny push on Pak RT spotting him and laughing ("langsung ketawa").
     // NOTE: the whip landing here is marginal — arc +4 / -2 put Otong's cheek at
     // x -1.01 / -0.99 (gates CROP, limit 0.99). arc -5 reproduces the old safe
@@ -61,20 +81,31 @@ export const TAKES: Take[] = [
   {name: 'coba', why: 'Otong walks in with the plastic bag of fish (FS 3/4), stops mid-field, then throws: whip to WS for the throw — in FS the arcing fish fly between the camera and his face and loom as giant orange blobs over his eyes (verified f1133); in WS the arc reads in the air in front of him, into the water.', keys: [
     // F03: gentle push + arc following the walk in with the bag.
     K(R.coba, 'otong', 'FS', -45, 5, 44, {push: 1.02, arc: 5}),
+    // NEW (shot balance): close-up on the plastic bag of fish in his hand — the fish are the
+    // story here, and the bag is their only appearance before the throw.
+    K(35.3, 'hand:otong', 'MCU', -20, 6, 40, {push: 1.02, move: 'whip'}),
     // F03: push-in + slight rise for the throw reveal ("Dia tebarin ikan").
     K(36.4, 'otong', 'WS', -45, 6, 44, {push: 1.02, crane: 1, move: 'whip'})]},
-  {name: 'hasil', why: 'the fish eat pests (WS el 6: the front water + fish come into frame — el 8/12 pushed them below the frame edge; f60/f800 prove el 6 shows the fish), the rice grows lush (east side: scarecrow + gate), the fish grow big (east side, el 6 so the basket + fish show)', keys: [
+  {name: 'hasil', why: 'the fish eat pests (CU into the water: fish + pests together), the rice grows lush (east side: scarecrow + gate), the fish grow big (fish close-up, second angle)', keys: [
     // F03: push-in + orbit on the fish eating pests.
     K(R.hasil, 'otong', 'WS', 10, 6, 44, {push: 1.02, arc: 5}),
+    // NEW (user 2026-12-09): the camera ZOOMS INTO the water for a close-up of the fish eating
+    // the pests ("ikannya makanin hama") — fish + pests in one frame, not just swimming fish.
+    // az 55 puts Otong (on the bund at z 7.4) out of frame, so the water is the only subject.
+    K(38.9, 'prop:fishwater', 'CU', 55, 20, 40, {push: 1.03, move: 'whip'}),
     // F03: pull-back reveal of the lush rice ("Padinya tumbuh lebih subur").
     K(40.97, 'otong', 'WS', -40, 6, 44, {push: 0.98, arc: -5, move: 'whip'}),
-    // F03: push-in on the big fish ("ikannya juga gede-gede").
-    K(43.97, 'otong', 'WS', -55, 6, 44, {push: 1.02, arc: 4, move: 'whip'})]},
-  {name: 'panen', why: 'double harvest: Otong cuts rice (front angle: FS az -85 put Pak RT directly behind Otong, looming over his head), then the basket of fish (FS from the other side: MS az 55 put the basket huge in the foreground and Pak RT cut off at the edge)', keys: [
+    // F03: push-in on the big fish ("ikannya juga gede-gede") — the fish themselves, second angle.
+    K(43.97, 'prop:fishwater', 'MS', 20, 14, 40, {push: 1.02, move: 'whip'})]},
+  {name: 'panen', why: 'double harvest: Otong cuts rice (front angle), rice-rows close-up for "panen dobel — padi", Otong presents the harvest, fish close-up for "sama ikan"', keys: [
     // F03: push-in + orbit on the double harvest.
     K(R.panen, 'otong', 'FS', 10, 6, 44, {push: 1.02, arc: 4}),
+    // NEW (shot balance): close-up on the rice being cut ("Otong panen dobel — padi").
+    K(47.0, 'prop:ricerows', 'MS', 40, 10, 40, {push: 1.02, move: 'whip'}),
     // F03: push-in + slight rise on the fish harvest ("padi sama ikan").
-    K(48.4, 'otong', 'FS', -30, 6, 44, {push: 1.03, crane: 1, move: 'whip'})]},
+    K(48.4, 'otong', 'FS', -30, 6, 44, {push: 1.03, crane: 1, move: 'whip'}),
+    // NEW (shot balance): the fish harvest ("sama ikan") — fish close-up from the west side.
+    K(49.2, 'prop:fishwater', 'MS', -35, 16, 40, {push: 1.02, move: 'whip'})]},
   {name: 'akhir', why: 'the payoff: wide both-shot, Pak RT quiet beside him (visual only), then close on Otong for the CTA', keys: [
     // F03: slow push-in + orbit on the payoff wide ("panen dua kali lipat").
     K(R.akhir, ['otong', 'pakrt'], 'WS', 0, 8, 46, {push: 1.02, arc: 4}),

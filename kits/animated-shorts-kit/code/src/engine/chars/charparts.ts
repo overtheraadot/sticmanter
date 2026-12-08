@@ -811,8 +811,8 @@ export function bagTex(): PartTex {
     // water inside (lower two thirds)
     g.save(); g.beginPath(); P(); g.clip();
     g.beginPath(); g.rect(-0.16, 0.15, 0.32, 0.23); g.fillStyle = '#a8d0dc'; g.fill();
-    // three small fish in the water
-    for (const [x, y, r, c] of [[-0.06, 0.2, 0.032, '#e8862a'], [0.05, 0.27, 0.036, '#e8862a'], [-0.02, 0.32, 0.03, '#f2b234']] as [number, number, number, string][]) {
+    // three small NILA (tilapia) fish in the water — grey-silver, not goldfish-orange (user 2026-12-09)
+    for (const [x, y, r, c] of [[-0.06, 0.2, 0.032, '#9aa5a8'], [0.05, 0.27, 0.036, '#8a979a'], [-0.02, 0.32, 0.03, '#c9d1d3']] as [number, number, number, string][]) {
       g.beginPath(); ell(g, x, y, r, r * 0.55, r); g.fillStyle = c; g.fill();
       g.beginPath(); g.moveTo(x - r, y); g.lineTo(x - r - 0.025, y - 0.018); g.lineTo(x - r - 0.025, y + 0.018); g.closePath(); g.fillStyle = c; g.fill();
       g.beginPath(); g.arc(x + r * 0.4, y - 0.008, 0.006, 0, 7); g.fillStyle = '#241726'; g.fill();

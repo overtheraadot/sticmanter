@@ -69,7 +69,7 @@ export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.V
   return {
     head: W(head), top: W(hp(0, topL)), chin: W(hp(0, -ry - 0.01)), cheekL: W(hp(-wHalf, 0)), cheekR: W(hp(wHalf, 0)),
     eyes: W(hp(turn * 0.12 * hk, 0.01)), mouth: W(hp(turn * 0.12 * hk, -0.105 * hk)),
-    shoulders: W(add(to, rot(0, SK.SY, tr))), hips: W(to), feet: V(c.p[0], 0, c.p[2]),
+    shoulders: W(add(to, rot(0, SK.SY, tr))), hips: W(to), feet: V(c.p[0], c.p[1] - (c.wade ?? 0) * sy, c.p[2]),
     footL: W([-0.1, 0]), footR: W([0.1, 0]), handL: W(hL), handR: W(hR), basket: (c.basket || c.bag) ? W([hR[0], hR[1] - (c.bag ? 0.38 : 0.34)]) : undefined, rx: wHalf * S,
   };
 }

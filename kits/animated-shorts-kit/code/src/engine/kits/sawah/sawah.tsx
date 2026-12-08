@@ -35,10 +35,13 @@ const useMats = () => {
     riceY2: toon({color: '#55a83a'}),
     riceM: toon({color: '#4a8f30'}),
     riceM2: toon({color: '#3f7d28'}),
-    // fish: big orange / white, clearly visible
-    fishO: toon({color: '#e8862a'}),
-    fishW: toon({color: '#f2ede0'}),
-    fishD: toon({color: '#b85a1a'}),
+    // fish: NILA (tilapia) grey-silver, SMALL — user 2026-12-09: goldfish-orange was wrong
+    // ("ikan masak warna ny mas ikan nila masih mending" — tilapia colour is better), and the
+    // old fish were too big / cartoonish. Silver body, pale belly, dark grey back + tail.
+    fishO: toon({color: '#9aa5a8'}),
+    fishW: toon({color: '#c9d1d3'}),
+    fishD: toon({color: '#6e7a7d'}),
+    pest: new THREE.MeshBasicMaterial({color: '#2e2622'}),
     eye: new THREE.MeshBasicMaterial({color: '#241726'}),
     // gubuk / props
     wall: toon({color: '#e8d9b8'}),
@@ -108,10 +111,13 @@ const TUFTS: Tuft[] = [];
   }
 }
 
-// ---------- fish: big, clearly visible, swimming inside their home plot (never crossing a bund) ----------
+// ---------- fish: SMALL nila, clearly visible, swimming inside their home plot (never crossing a bund) ----------
 // NO fish in the front row (z 9.0): in FS/MS shots the camera comes to z ~10 and a front-row fish
 // looms as a giant orange blob at the frame edge (same blob problem v2 fought). Fish live in the
 // rows behind the path, where the camera always sees them at a safe distance.
+// TIMING (user 2026-12-09, the fish bug): swimming fish + ripples are visible ONLY from the
+// 'hasil' shot (frame 1148+) — before Otong throws them there are NO fish in the water.
+// The thrown-fish arc during 'coba' is separate (below) and unchanged.
 type FishDef = {hx: number; hz: number; ph: number; white?: boolean; s?: number};
 const FISH: FishDef[] = [
   {hx: -3.5, hz: 5.5, ph: 0.9}, {hx: 0, hz: 5.5, ph: 2.5, s: 1.2}, {hx: 3.5, hz: 5.5, ph: 4.4, white: true},
@@ -130,13 +136,20 @@ const Fish: React.FC<{m: Mats; d: FishDef; f: number}> = ({m, d, f}) => {
   const body = d.white ? m.fishW : m.fishO;
   return (
     <group position={[x, -0.01 + bob, z]} rotation={[0, yaw, 0]} scale={[s, s, s]}>
-      <M m={body} g={sph} p={[0, 0, 0]} s={[0.18, 0.07, 0.08]} sh={false} />
-      <M m={m.fishD} g={cone} p={[-0.2, 0, 0]} s={[0.9, 0.16, 0.1]} r={[0, wag, 0]} sh={false} />
-      <M m={m.eye} g={sph} p={[0.12, 0.02, 0.06]} s={[0.018, 0.018, 0.018]} sh={false} rc={false} />
-      <M m={m.eye} g={sph} p={[0.12, 0.02, -0.06]} s={[0.018, 0.018, 0.018]} sh={false} rc={false} />
+      <M m={body} g={sph} p={[0, 0, 0]} s={[0.11, 0.045, 0.05]} sh={false} />
+      <M m={m.fishD} g={cone} p={[-0.12, 0, 0]} s={[0.55, 0.1, 0.06]} r={[0, wag, 0]} sh={false} />
+      <M m={m.eye} g={sph} p={[0.075, 0.013, 0.038]} s={[0.012, 0.012, 0.012]} sh={false} rc={false} />
+      <M m={m.eye} g={sph} p={[0.075, 0.013, -0.038]} s={[0.012, 0.012, 0.012]} sh={false} rc={false} />
     </group>
   );
 };
+
+// ---------- pests (hama) on the water: what the fish eat ("ikannya makanin hama") ----------
+// tiny dark specks drifting on the surface near the centre fish's path (z 5.5 row) — the
+// fish-eating close-up frames fish + pests together, so the eating reads on screen.
+const PESTS: [number, number, number][] = [
+  [0.35, 5.35, 0], [-0.4, 5.65, 1.7], [0.75, 5.75, 3.1], [-0.15, 5.25, 4.4], [0.55, 5.45, 5.6],
+];
 
 // ---------- birds: small dark silhouettes drifting across the sky (living world) ----------
 const Bird: React.FC<{m: Mats; p: V3; f: number; phase: number; scale?: number}> = ({m, p, f, phase, scale = 1}) => {
@@ -166,6 +179,9 @@ const Set: React.FC<{m: Mats; f: number}> = ({m, f}) => {
   const s = shotAt(f);
   const name = s.name;
   const grow = growOf(name);
+  // FISH TIMING: swimming fish + ripples + pests exist only AFTER the throw (hasil/panen/akhir).
+  // Before that the water is empty — no fish swimming around before Otong spreads them.
+  const fishVisible = name === 'hasil' || name === 'panen' || name === 'akhir';
   const H = 0.35 * grow; // young blade height (0.35 young, 0.6 lush, 0.8 mature)
   // thrown fish during 'coba': the rig's throw releases at u 0.4-0.58 of each 30-frame cycle;
   // the fish arc from Otong's hand (1.2, 1.1, 6.2) down into the plot in front of him.
@@ -236,14 +252,19 @@ const Set: React.FC<{m: Mats; f: number}> = ({m, f}) => {
         );
       })}
 
-      {/* ---- fish swimming between the rice rows ---- */}
-      {FISH.map((d, i) => (<Fish key={i} m={m} d={d} f={f} />))}
+      {/* ---- fish swimming between the rice rows (only AFTER the throw — see fishVisible) ---- */}
+      {fishVisible && FISH.map((d, i) => (<Fish key={i} m={m} d={d} f={f} />))}
 
       {/* ---- ripples where the fish swim (growing rings on the water) ---- */}
-      {[[0, 5.5, 0], [3.5, 5.5, 1.3], [-3.5, 5.5, 2.6], [0, 2.0, 4.1]].map(([x, z, ph], i) => {
+      {fishVisible && [[0, 5.5, 0], [3.5, 5.5, 1.3], [-3.5, 5.5, 2.6], [0, 2.0, 4.1]].map(([x, z, ph], i) => {
         const rr = 0.7 + 0.45 * Math.sin(f * 0.03 + ph);
         return <M key={i} m={m.ripple} g={rippleGeo} p={[x, -0.04, z]} s={[rr, rr, rr]} r={[-Math.PI / 2, 0, 0]} sh={false} rc={false} />;
       })}
+
+      {/* ---- pests (hama) on the water surface — the fish eat these ---- */}
+      {fishVisible && PESTS.map(([x, z, ph], i) => (
+        <M key={i} m={m.pest} g={sph} p={[x + Math.sin(f * 0.01 + ph) * 0.06, -0.03, z]} s={[0.022, 0.012, 0.022]} sh={false} rc={false} />
+      ))}
 
       {/* ---- thrown fish arc during 'coba' (Otong scatters the fish into the plot) ---- */}
       {throwing && ARC_LAND.map(([lx, lz], k) => {
@@ -256,9 +277,9 @@ const Set: React.FC<{m: Mats; f: number}> = ({m, f}) => {
         const y = 0.7 * (1 - av) + 0.9 * av * (1 - av);
         return (
           <group key={k} position={[x, y, z]} rotation={[0, 0, -1.2]}>
-            <M m={m.fishO} g={sph} p={[0, 0, 0]} s={[0.11, 0.05, 0.05]} sh={false} />
-            {/* tail fin, like the swimming fish — without it the arc fish read as orange blobs */}
-            <M m={m.fishD} g={cone} p={[-0.13, 0, 0]} s={[0.55, 0.1, 0.06]} sh={false} />
+            <M m={m.fishO} g={sph} p={[0, 0, 0]} s={[0.07, 0.032, 0.032]} sh={false} />
+            {/* tail fin, like the swimming fish — without it the arc fish read as grey blobs */}
+            <M m={m.fishD} g={cone} p={[-0.085, 0, 0]} s={[0.35, 0.06, 0.04]} sh={false} />
           </group>
         );
       })}

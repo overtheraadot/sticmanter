@@ -50,8 +50,13 @@ export function stage(f: number): Stage {
       // the plot (1.2, 6.2) over 50 frames at his pace (0.72 u/s), stops, then throws
       // (the `throw` action, bag already released — the set draws the thrown fish arcing
       // into the water). Walking while scattering would trample the rice and kill the fish.
+      // WADING (user 2026-12-09: "harusnya tengelam kaku nya bukan di atas air"): once he steps
+      // off the bund (z < 7.0) into the flooded plot, his feet + lower legs sink BELOW the water
+      // surface (wade 0.3 ≈ 0.22 m for Otong) — he walks THROUGH the water, never on top of it.
+      // The bag stays in his hand the whole walk (applyCarry lifts it clear of the water).
       const wz = 7.4 + (6.2 - 7.4) * Math.min(1, Math.max(0, lf / 50));
-      P.push({who: 'otong', p: [1.2, 0, wz], ...seq(lf, [[0, 'walk', 'happy'], [50, 'idle', 'happy'], [64, 'throw', 'happy']]), gaze: 'cam', bag: lf < 64});
+      const wade = 0.3 * Math.min(1, Math.max(0, (7.0 - wz) / 0.3));
+      P.push({who: 'otong', p: [1.2, 0, wz], ...seq(lf, [[0, 'walk', 'happy'], [50, 'idle', 'happy'], [64, 'throw', 'happy']]), gaze: 'cam', bag: lf < 64, wade});
       break;
     }
     case 'hasil':

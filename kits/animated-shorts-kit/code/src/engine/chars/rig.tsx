@@ -140,7 +140,7 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
     return p;
   },
   push: (c) => {
-    const p = walk(c, 0.9), hy = (1.05 / c.scale) - (SK.T + SK.S + SK.FH);   // FACES: handle height relative to the (shorter) hip
+    const p = walk(c, 0.9), hy = SK.SY - 0.08;   // chest height in unit space (was fixed 1.05 m world handle — above a short character's head)
     if (c.view === 'side') { p.aR = armIK(0.36, hy, -1, 'side'); p.aL = armIK(0.34, hy + 0.01, -1, 'side'); p.lean = 0.13; }
     else if (c.view === 'front') { p.aR = armIK(0.13, 0.27, 1); p.aL = armIK(0.13, 0.27, 1); p.tilt *= 0.5; }
     else { p.aR = armIK(0.16, 0.3, 1); p.aL = armIK(0.16, 0.3, 1); }
